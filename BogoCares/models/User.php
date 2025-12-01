@@ -97,5 +97,42 @@ class User {
         }
         return false;
     }
+
+    // Get admin by email
+    public function getAdminByEmail($email) {
+        $query = "SELECT * FROM " . $this->table_name . " WHERE email = ? AND is_admin = 1 LIMIT 0,1";
+        $stmt = $this->conn->prepare($query);
+        $stmt->bindParam(1, $email);
+        $stmt->execute();
+
+        if($stmt->rowCount() > 0) {
+            return $stmt->fetch(PDO::FETCH_ASSOC);
+        }
+        return false;
+    }
+
+    // Delete user
+    public function deleteUser($user_id) {
+        $query = "DELETE FROM " . $this->table_name . " WHERE user_id = ?";
+        $stmt = $this->conn->prepare($query);
+        $stmt->bindParam(1, $user_id);
+        return $stmt->execute();
+    }
+
+    // Verify user
+    public function verifyUser($user_id) {
+        $query = "UPDATE " . $this->table_name . " SET is_verified = 1 WHERE user_id = ?";
+        $stmt = $this->conn->prepare($query);
+        $stmt->bindParam(1, $user_id);
+        return $stmt->execute();
+    }
+
+    // Get all users
+    public function getAllUsers() {
+        $query = "SELECT * FROM " . $this->table_name . " ORDER BY created_at DESC";
+        $stmt = $this->conn->prepare($query);
+        $stmt->execute();
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
 }
 ?>

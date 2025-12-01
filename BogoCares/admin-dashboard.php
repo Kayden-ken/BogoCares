@@ -329,7 +329,7 @@ $user = new User($db);
                                     <i class="bi bi-info-circle me-2"></i>
                                     AI Verification system will be implemented in the next phase. This feature will automatically verify donation requests and user submissions.
                                 </div>
-                                
+
                                 <!-- AI Configuration -->
                                 <div class="mt-4">
                                     <h6 class="mb-3">AI Verification Settings</h6>
@@ -352,6 +352,129 @@ $user = new User($db);
                                                 <input class="form-check-input" type="checkbox" id="aiNotification" checked>
                                                 <label class="form-check-label" for="aiNotification">Notify admins of declined requests</label>
                                             </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Daily Reports Section -->
+                <div class="row">
+                    <div class="col-12">
+                        <div class="card shadow mb-4">
+                            <div class="card-header py-3">
+                                <h6 class="m-0 font-weight-bold text-white">
+                                    <i class="bi bi-calendar-day me-2"></i>Daily Reports
+                                </h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <!-- Today's Donations -->
+                                    <div class="col-md-6 mb-4">
+                                        <div class="card border-left-success shadow h-100 py-2">
+                                            <div class="card-body">
+                                                <div class="row no-gutters align-items-center">
+                                                    <div class="col mr-2">
+                                                        <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                                                            Today's Donations</div>
+                                                        <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                                            <?php
+                                                            $sql = "SELECT COUNT(*) as total FROM donations WHERE DATE(created_at) = CURDATE()";
+                                                            $stmt = $db->prepare($sql);
+                                                            $stmt->execute();
+                                                            $result = $stmt->fetch(PDO::FETCH_ASSOC);
+                                                            echo $result['total'];
+                                                            ?>
+                                                        </div>
+                                                        <div class="text-xs text-muted mt-1">
+                                                            <?php
+                                                            $sql = "SELECT SUM(amount) as total FROM donations WHERE DATE(created_at) = CURDATE()";
+                                                            $stmt = $db->prepare($sql);
+                                                            $stmt->execute();
+                                                            $result = $stmt->fetch(PDO::FETCH_ASSOC);
+                                                            echo '₱' . number_format($result['total'] ?? 0, 2);
+                                                            ?> total amount
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-auto">
+                                                        <i class="bi bi-cash-coin fs-1 text-success"></i>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Today's Requests -->
+                                    <div class="col-md-6 mb-4">
+                                        <div class="card border-left-info shadow h-100 py-2">
+                                            <div class="card-body">
+                                                <div class="row no-gutters align-items-center">
+                                                    <div class="col mr-2">
+                                                        <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                                                            Today's Requests</div>
+                                                        <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                                            <?php
+                                                            $sql = "SELECT COUNT(*) as total FROM requests WHERE DATE(created_at) = CURDATE()";
+                                                            $stmt = $db->prepare($sql);
+                                                            $stmt->execute();
+                                                            $result = $stmt->fetch(PDO::FETCH_ASSOC);
+                                                            echo $result['total'];
+                                                            ?>
+                                                        </div>
+                                                        <div class="text-xs text-muted mt-1">
+                                                            New assistance requests submitted
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-auto">
+                                                        <i class="bi bi-file-earmark-text fs-1 text-info"></i>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Recent Activity -->
+                                <div class="row">
+                                    <div class="col-12">
+                                        <h6 class="mb-3">Recent Activity (Last 24 Hours)</h6>
+                                        <div class="table-responsive">
+                                            <table class="table table-sm table-borderless">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Time</th>
+                                                        <th>Activity</th>
+                                                        <th>Details</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <?php
+                                                    // Recent donations
+                                                    $sql = "SELECT 'Donation' as type, CONCAT('₱', amount, ' from ', donor_name) as details, created_at
+                                                            FROM donations
+                                                            WHERE created_at >= DATE_SUB(NOW(), INTERVAL 1 DAY)
+                                                            UNION ALL
+                                                            SELECT 'Request' as type, CONCAT(title, ' by ', (SELECT full_name FROM users WHERE user_id = requests.user_id)) as details, created_at
+                                                            FROM requests
+                                                            WHERE created_at >= DATE_SUB(NOW(), INTERVAL 1 DAY)
+                                                            ORDER BY created_at DESC
+                                                            LIMIT 10";
+                                                    $stmt = $db->prepare($sql);
+                                                    $stmt->execute();
+                                                    while ($activity = $stmt->fetch(PDO::FETCH_ASSOC)) {
+                                                        $icon = $activity['type'] == 'Donation' ? 'bi-cash-coin text-success' : 'bi-file-earmark-text text-info';
+                                                        echo "
+                                                        <tr>
+                                                            <td>" . date('H:i', strtotime($activity['created_at'])) . "</td>
+                                                            <td><i class='bi {$icon} me-2'></i>{$activity['type']}</td>
+                                                            <td>{$activity['details']}</td>
+                                                        </tr>";
+                                                    }
+                                                    ?>
+                                                </tbody>
+                                            </table>
                                         </div>
                                     </div>
                                 </div>
